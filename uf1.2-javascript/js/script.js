@@ -146,3 +146,23 @@ function mostrarErro(campo, erro) {
 
 }
 
+// 12. FUNÇÃO PARA CALCULAR O PREÇO
+function calcularTotal(){
+  const adultos = Number(campoAdultos.value);
+  const criancas = Number(campoCriancas.value);
+
+  const pessoas = adultos + criancas;
+
+  let valor = adultos * PRECO_ADULTO + criancas * PRECO_CRIANCA;
+
+  if (pessoas >= PESSOAS_COM_DESCONTO) {
+    valor = valor - valor * DESCONTO;
+  }
+
+  if (validarAdultos(campoAdultos.value) !== "" || validarCrianca(campoCriancas.value) !== "" || pessoas > MAXIMO_PESSOAS) {
+    total.textContent = "-";
+    return;
+  }
+  total.textContent = valor.toFixed(0);
+}
+
