@@ -9,6 +9,9 @@ const PRECO_ADULTO = 2500;
 const PRECO_CRIANCA = 1500;
 const MAXIMO_PESSOAS = 10;
 
+const PESSOAS_COM_DESCONTO = 5;
+const DESCONTO = 0.10;
+
 const formulario = document.querySelector("form");
 
 const nome = document.querySelector("#nome");
@@ -109,7 +112,7 @@ function validarAdultos(numero) {
   if (!Number.isInteger(Number(numero))) {
     return "Introduza um número inteiro";
   }
-  if (Number(numero) < 1 || Number(numero) > MAXIMO_PESSOAS) {
+  if (Number(numero) < 1 || !Number.isInteger(numero) > MAXIMO_PESSOAS) {
     return "O número de adultos deve estar entre 1 a 10.";
   }
 
@@ -121,7 +124,7 @@ function validarCrianca(numero) {
   if (!Number.isInteger(Number(numero))) {
     return "Introduza um número inteiro.";
   }
-  if (Number(numero) < 0 || Number(numero) > MAXIMO_PESSOAS) {
+  if (Number(numero) < 0 || !Number.isInteger(numero) > MAXIMO_PESSOAS) {
     return "O número de crianças deve estar entre 0 a 10.";
   }
 
@@ -138,8 +141,8 @@ function validarPontoEncontro(pontoEncontro) {
 }
 
 // 10. FUNÇÃO PARA VALIDAR CONDIÇÕES
-function validarTermos(termos) {
-  if (!termos) {
+function validarTermos(aceito) {
+  if (!aceito) {
     return "Deve aceitar as condições.";
   }
 
@@ -148,15 +151,15 @@ function validarTermos(termos) {
 
 // 11. FUNÇÃO PARA MOSTRAR ERROS
 function mostrarErro(campo, erro) {
-  const paragrafo = document.querySelector(`"#erro-${campo.id}"`);
-
-  paragrafo.textContent = erro;
+  const paragrafo = document.querySelector(`#erro${campo.id}`);
 
   if (erro !== "") {
     campo.setAttribute("aria-invalid", "true");
   } else {
     campo.removeAttribute("aria-invalid");
   }
+
+  return erro;
 
 }
 
@@ -198,13 +201,13 @@ function validarCampo(campo) {
       break;
   }
 
-  mostrarErro.textContent = mensagem;
-
-  if(mensagem !== "") {
-    campo.setAttribute("aria-invalid", "true");
-  } else {
-    campo.removeAttribute("aria-invalid");
+  if (mensagem === "" && validarCrianca(criancas.value) === "" && Number(adultos.value) + Number(criancas.value) > MAXIMO_PESSOAS) {
+    mensagem = "O total de pessoas não pode ultrapassar 10.";
+  } else if (mensagem === "" && validarCrianca(criancas.value) === "" && Number(adultos.value) + Number(criancas.value) > MAXIMO_PESSOAS) {
+    mensagem = "O total de pessoas não pode ultrapassar 10.";
   }
+
+  mostrarErro(campo, mensagem);
 
   return mensagem;
 }
@@ -237,14 +240,20 @@ function calcularTotal() {
 
   const pessoas = quantidadeAdultos + quantidadeCriancas;
 
-  let valor = adultos * PRECO_ADULTO + criancas * PRECO_CRIANCA;
-
   if (validarAdultos(adultos.value) !== "" || validarCrianca(criancas.value) !== "" || pessoas > MAXIMO_PESSOAS) {
     total.textContent = "-";
-    return;
+    return null;
   }
 
-  total.textContent = valor.toFixed(0);
+  let valorTotal = quantidadeAdultos * PRECO_ADULTO + PRECO_CRIANCA * quantidadeCriancas;
+
+  if (pessoas >= PESSOAS_COM_DESCONTO) {
+    valorTotal = valorTotal - valorTotal * DESCONTO;
+  }
+
+  total.textContent = valorTotal.toFixed(0);
+
+  return valorTotal;
 }
 
 // 15. CONTADOR DE CARACTERES
@@ -276,9 +285,7 @@ function mostrarInscricoes() {
     botaoRemover.textContent = "Remover";
      
     botaoRemover.addEventListener("click", function() {
-      const indice = inscricoes.indexOf(inscricao);
-      
-      removerInscricoes(inscricao.id);
+      removerInscricao(inscricao.id);
     });
 
     item.appendChild(texto);
@@ -290,7 +297,7 @@ function mostrarInscricoes() {
 }
 
 // 17. REMOVER INSCRIÇÃO
-function removerIncricao(id) {
+function removerInscricao(id) {
   inscricoes = inscricoes.filter(function(inscricao) {
     return inscricao.id !== id;
   });
@@ -309,6 +316,8 @@ formulario.addEventListener("submit", function(evento) {
   if (!formularioValido) {
     return;
   }
+
+  const valorTotal = calcularTotal();
 
   const novaInscricao = {
 
@@ -330,17 +339,15 @@ formulario.addEventListener("submit", function(evento) {
 
     comentarios: comentarios.value.trim(),
 
-    total:
-      Number(adultos.value) * PRECO_ADULTO +
-      Number(criancas.value) * PRECO_CRIANCA
+    total: valorTotal
 
   };
 
-  inscricoes.push(novaIncricao);
+  inscricoes.push(novaInscricao);
 
   mostrarInscricoes();
 
-  mensagem.textContent = `Obrigado, ${novaIncricao.nome}! A incrição foi registrada.`
+  mensagem.textContent = `Obrigado, ${novaInscricao.nome}! A incrição foi registrada.`
 
   formulario.reset();
 
@@ -349,7 +356,7 @@ formulario.addEventListener("submit", function(evento) {
 
     const mostrarErro = document.querySelector(`#erro${campo.id}`);
 
-    mostrarErro.textContent = "";
+    return "";
   });
 
   calcularTotal();
